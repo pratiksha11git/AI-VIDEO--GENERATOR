@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Video Generator — Free Online Tool</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    header {
+      background-color: #161b22;
+      border-bottom: 1px solid #30363d;
+      padding: 16px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      font-size: 1.25rem;
+      color: #58a6ff;
+    }
+
+    header span {
+      font-size: 0.85rem;
+      color: #8b949e;
+    }
+
+    /* Main Layout */
+    main {
+      max-width: 900px;
+      width: 100%;
+      margin: 30px auto;
+      padding: 0 20px;
+      flex: 1;
+    }
+
+    .card {
+      background-color: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 10px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .card h2 {
+      font-size: 1.4rem;
+      margin-bottom: 8px;
+    }
+
+    .card p.subtitle {
+      color: #8b949e;
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #c9d1d9;
+    }
+
+    textarea, select {
+      width: 100%;
+      background-color: #0d1117;
+      border: 1px solid #30363d;
+      color: #e6edf3;
+      border-radius: 6px;
+      padding: 12px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    textarea:focus, select:focus {
+      outline: none;
+      border-color: #58a6ff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    button.generate-btn {
+      width: 100%;
+      background-color: #238636;
+      color: #ffffff;
+      border: none;
+      padding: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button.generate-btn:hover {
+      background-color: #2ea043;
+    }
+
+    /* Preview Area */
+    #preview-box {
+      display: none;
+      margin-top: 20px;
+      padding: 20px;
+      background-color: #0d1117;
+      border: 1px dashed #58a6ff;
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .loader {
+      display: none;
+      margin: 16px auto;
+      border: 4px solid #30363d;
+      border-top: 4px solid #58a6ff;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Ad Placeholder */
+    .ad-banner {
+      background-color: #161b22;
+      border: 1px dashed #484f58;
+      border-radius: 6px;
+      padding: 16px;
+      text-align: center;
+      color: #8b949e;
+      font-size: 0.85rem;
+      margin-bottom: 24px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 0.85rem;
+      color: #8b949e;
+      border-top: 1px solid #30363d;
+    }
+
+    @media (max-width: 600px) {
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>AI Video Generator</h1>
+    <span>Free &amp; Fast</span>
+  </header>
+
+  <main>
+    <!-- Top Ad Slot (Replace with Google AdSense or Adsterra code later) -->
+    <div class="ad-banner">
+      [ Ad Space — Banner 728x90 ]
+    </div>
+
+    <div class="card">
+      <h2>Create Your AI Video</h2>
+      <p class="subtitle">Enter a prompt or script idea, choose your style, and generate a video preview.</p>
+
+      <label for="prompt">Video Prompt / Script</label>
+      <textarea id="prompt" rows="4" placeholder="Example: A cartoon pharmacist explaining why you shouldn't overuse paracetamol..."></textarea>
+
+      <div class="row">
+        <div>
+          <label for="style">Visual Style</label>
+          <select id="style">
+            <option value="cartoon">2D / 3D Cartoon</option>
+            <option value="realistic">Realistic Cinematic</option>
+            <option value="motion">Motion Graphics</option>
+            <option value="anime">Anime Style</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ratio">Video Format</label>
+          <select id="ratio">
+            <option value="9:16">9:16 (YouTube Shorts / Reels)</option>
+            <option value="16:9">16:9 (YouTube Landscape)</option>
+            <option value="1:1">1:1 (Square Post)</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="generate-btn" onclick="generateVideo()">Generate Video</button>
+
+      <div class="loader" id="loader"></div>
+
+      <div id="preview-box">
+        <h3 style="margin-bottom: 8px; color: #58a6ff;">Video Ready for API Connection!</h3>
+        <p id="result-text" style="color: #c9d1d9; font-size: 0.95rem;"></p>
+        <p style="margin-top: 12px; font-size: 0.85rem; color: #8b949e;">
+          Next step: Connect a free video generation API here so users can render and download real MP4 files.
+        </p>
+      </div>
+    </div>
+
+    <!-- Bottom Ad Slot -->
+    <div class="ad-banner">
+      [ Ad Space — Display Unit ]
+    </div>
+  </main>
+
+  <footer>
+    &copy; 2026 AI Video Generator. Built with HTML, CSS &amp; JS.
+  </footer>
+
+  <script>
+    function generateVideo() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const style = document.getElementById("style").value;
+      const ratio = document.getElementById("ratio").value;
+      const loader = document.getElementById("loader");
+      const previewBox = document.getElementById("preview-box");
+      const resultText = document.getElementById("result-text");
+
+      if (!prompt) {
+        alert("Please enter a video prompt first!");
+        return;
+      }
+
+      previewBox.style.display = "none";
+      loader.style.display = "block";
+
+      setTimeout(() => {
+        loader.style.display = "none";
+        resultText.textContent = `Prompt: "${prompt}" | Style: ${style} | Format: ${ratio}`;
+        previewBox.style.display = "block";
+      }, 1500);
+    }
+  </script>
+
+</body>
+</html>
