@@ -1,15 +1,8 @@
-// api/generate.js
-// Vercel Serverless Function for AI Video Generator
-// Keeps your API key secret on the server and enforces a 2 videos/week limit per user/IP.
-
 const WEEKLY_LIMIT = 2;
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
-
-// In-memory store resets if Vercel sleeps the function.
-// Connect Vercel KV or Upstash Redis later for permanent tracking across all visitors.
 const usageStore = new Map();
 
-export default async function handler(req, res) {
+module.exports = async function handler(req, res) {
   if (req.method !== "POST") {
     return res.status(405).json({ error: "Method not allowed. Use POST." });
   }
@@ -17,7 +10,7 @@ export default async function handler(req, res) {
   try {
     const { prompt, style, ratio } = req.body || {};
 
-    if (!prompt || prompt.trim().length === 0) {
+    if (!prompt || String(prompt).trim().length === 0) {
       return res.status(400).json({ error: "Please enter a video prompt." });
     }
 
@@ -53,7 +46,7 @@ export default async function handler(req, res) {
         message:
           "Serverless function is connected! Add VIDEO_API_KEY and VIDEO_API_URL in Vercel Environment Variables to generate real MP4 videos.",
         remainingThisWeek: WEEKLY_LIMIT - record.count,
-        requestReceived: { prompt: prompt.trim(), style, ratio },
+        requestReceived: { prompt: String(prompt).trim(), style, ratio },
       });
     }
 
@@ -64,7 +57,7 @@ export default async function handler(req, res) {
         Authorization: `Key ${apiKey}`,
       },
       body: JSON.stringify({
-        prompt: `${style ? style + " style: " : ""}${prompt.trim()}`,
+        prompt: `${style ? style + " style: " : ""}${String(prompt).trim()}`,
         aspect_ratio: ratio || "9:16",
       }),
     });
@@ -89,10 +82,4 @@ export default async function handler(req, res) {
   } catch (err) {
     return res.status(500).json({ error: err.message || "Internal server error." });
   }
-}
-```[cite: 5]
-
-### Quick commit steps
-1. Paste the code above into the editor box.
-2. Scroll down and click **Commit changes** (confirm in the popup if asked).
-3. Wait for Vercel to finish its automatic deployment, then tell me once it's saved so we can wire the `<script>` in `index.html` to `/api/generate`[cite: 2, 5].
+};
