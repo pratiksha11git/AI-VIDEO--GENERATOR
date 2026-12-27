@@ -259,5 +259,63 @@
     }
   </script>
 
-</body>
-</html>
+<script>
+    async function generateVideo() {
+      const prompt = document.getElementById("prompt").value.trim();
+      const style = document.getElementById("style").value;
+      const ratio = document.getElementById("ratio").value;
+      const loader = document.getElementById("loader");
+      const previewBox = document.getElementById("preview-box");
+      const resultText = document.getElementById("result-text");
+
+      if (!prompt) {
+        alert("Please enter a video prompt first!");
+        return;
+      }
+
+      previewBox.style.display = "none";
+      loader.style.display = "block";
+
+      try {
+        const response = await fetch("/api/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ prompt, style, ratio }),
+        });
+
+        const data = await response.json();
+        loader.style.display = "none";
+
+        if (!response.ok) {
+          resultText.textContent = data.error || "Could not generate video.";
+          previewBox.style.display = "block";
+          return;
+        }
+
+        const remaining =
+          typeof data.remainingThisWeek === "number"
+            ? ` | Remaining this week: ${data.remainingThisWeek}/2`
+            : "";
+
+        if (data.videoUrl) {
+          previewBox.innerHTML = `
+            <h3 style="margin-bottom: 10px; color: #58a6ff;">Video Ready!</h3>
+            <video src="${data.videoUrl}" controls playsinline style="max-width: 100%; border-radius: 8px; margin-bottom: 10px;"></video>
+            <p style="color: #c9d1d9; font-size: 0.9rem;">Prompt: "${prompt}"${remaining}</p>
+          `;
+        } else {
+          previewBox.innerHTML = `
+            <h3 style="margin-bottom: 8px; color: #58a6ff;">Connected (${data.mode || "demo"})</h3>
+            <p style="color: #c9d1d9; font-size: 0.95rem;">${data.message || "Request received."}</p>
+            <p style="margin-top: 10px; font-size: 0.85rem; color: #8b949e;">Prompt: "${prompt}" | Style: ${style} | Format: ${ratio}${remaining}</p>
+          `;
+        }
+
+        previewBox.style.display = "block";
+      } catch (err) {
+        loader.style.display = "none";
+        resultText.textContent = "Network error calling /api/generate.";
+        previewBox.style.display = "block";
+      }
+    }
+  </script>
